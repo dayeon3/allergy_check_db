@@ -1,0 +1,6 @@
+{
+  "name": "알레르기 체크",
+  "description": "공공데이터 기반 맞춤형 알레르기 식품 판정 및 현재 위치 기반 근처 응급의료기관 안내 웹 서비스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

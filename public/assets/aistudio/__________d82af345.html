@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 알레르기 체크</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday personal tool, friendly and exact; emergency screen is urgent and plain
+   IDEA the pocket allergy card a person carries in a wallet, plus the allergen box on a food package
+   PICTURE my yellow allergy card on top of home; each food answers with a big 먹어도 돼요 / 먹으면 안 돼요
+   COLOUR white or night black, ink, card yellow #ffe14d, danger red #d6261b, safe blue #1d4ed8
+   TYPE IBM Plex Sans KR 700 for answers and titles, 400/500 for text
+   LAYOUT one app column up to 760px, bottom tab bar; phone first, same column centred on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f2f2f2);--sub:light-dark(#5e5e5e,#a8a8a8);--line:light-dark(#e2e2e2,#313131);--card:light-dark(#f6f6f4,#1c1c1c);--yel:#ffe14d;--yink:#151515;--red:light-dark(#d6261b,#ff5a4e);--redbg:light-dark(#fdecea,#3a1512);--blue:light-dark(#1d4ed8,#7aa2ff);--bluebg:light-dark(#eaf0ff,#14203d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(26px,6vw,34px)}
+h2{font-size:21px}
+h3{font-size:17px}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.bar .who{font-size:14px;color:var(--sub)}
+.back{border:0;background:none;padding:10px 0;min-height:44px;font-weight:500;cursor:pointer;color:var(--blue)}
+section[hidden]{display:none}
+.card{background:var(--yel);color:var(--yink);border-radius:14px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.card .lbl{font-size:13px;font-weight:500;opacity:.75}
+.card .nm{font-size:clamp(26px,7vw,34px);font-weight:700;letter-spacing:-.02em;margin:2px 0 12px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px}
+.card .al{background:var(--yink);color:var(--yel);border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px}
+.card .foot{display:flex;justify-content:space-between;gap:10px;align-items:end;margin-top:14px;font-size:13px}
+.card .edit{background:transparent;border:2px solid var(--yink);color:var(--yink);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.card svg{position:absolute;right:-18px;top:-18px;width:120px;height:120px;opacity:.14}
+.search{display:flex;gap:8px;margin:16px 0 0}
+.search input{flex:1;height:48px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;font-size:16px;background:var(--bg)}
+.go{height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);padding:0 18px;font-weight:700;cursor:pointer}
+.sos{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:16px 0;padding:16px 18px;border:0;border-radius:14px;background:var(--red);color:#fff;text-align:left;cursor:pointer}
+.sos b{font-size:20px;display:block}
+.sos span{font-size:14px;opacity:.9}
+.sos i{font-style:normal;font-size:30px;font-weight:700}
+.sec{margin-top:22px}
+.sec h2{margin-bottom:8px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scroll-snap-type:x mandatory}
+.cats button{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;min-height:40px;font-size:14px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:12px 2px;border:0;background:none;text-align:left;cursor:pointer}
+.item .t{font-weight:700;line-height:1.3}
+.item .s{grid-column:1;font-size:13px;color:var(--sub)}
+.pill{grid-row:1/3;grid-column:2;font-size:13px;font-weight:700;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.pill.no{background:var(--redbg);color:var(--red)}
+.pill.ok{background:var(--bluebg);color:var(--blue)}
+.count{font-size:14px;color:var(--sub);margin:8px 0 2px}
+.answer{border-radius:14px;padding:20px;margin:6px 0 16px}
+.answer.no{background:var(--redbg);color:var(--red)}
+.answer.ok{background:var(--bluebg);color:var(--blue)}
+.answer .big{font-size:clamp(30px,8vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.answer p{margin:8px 0 0;color:var(--ink)}
+.meta{font-size:14px;color:var(--sub)}
+.box{border:2px solid var(--ink);border-radius:6px;padding:12px 14px;margin:12px 0}
+.box h3{font-size:14px;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
+.tag{display:inline-block;border:1.5px solid var(--line);border-radius:6px;padding:2px 8px;margin:3px 4px 3px 0;font-size:15px}
+.tag.hit{border-color:var(--red);background:var(--redbg);color:var(--red);font-weight:700}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);font-weight:700;font-size:22px;line-height:1.2}
+.sym{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);cursor:pointer}
+.sym input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.sym small{margin-left:auto;font-size:13px;color:var(--sub);white-space:nowrap}
+.result{border-radius:14px;padding:18px;margin:16px 0;border:2px solid var(--ink)}
+.result.lv3{border-color:var(--red);background:var(--redbg)}
+.result .lv{font-size:clamp(28px,8vw,38px);font-weight:700}
+.result.lv3 .lv{color:var(--red)}
+.call{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:10px;background:var(--red);color:#fff}
+.call b{font-size:34px;line-height:1}
+.near{list-style:none;margin:0;padding:0}
+.near li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.near .km{font-weight:700;white-space:nowrap}
+.near small{grid-column:1/3;color:var(--sub);font-size:13px}
+.tel{white-space:nowrap}
+select{height:44px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.grid22{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:8px;margin:12px 0}
+.grid22 button{min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:500;cursor:pointer}
+.grid22 button[aria-pressed=true]{background:var(--yel);color:var(--yink);border-color:var(--yink);font-weight:700}
+.save{width:100%;height:50px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.save:disabled{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--sub)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:9}
+.tabs div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 12px;font-size:12px;color:var(--sub);text-decoration:none}
+.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
+.tabs a.red[aria-current=page]{color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><strong>내 알레르기 체크</strong><span class="who" id="who"></span></div>
+
+  <section id="home">
+    <div class="card" id="mycard"></div>
+    <form class="search" id="homeSearch"><input type="search" id="hq" placeholder="먹어도 될까? 식품 이름을 입력하세요" aria-label="식품 검색"><button class="go">확인</button></form>
+    <button class="sos" id="sosBtn"><span><b>증상이 나타났어요</b><span>증상 고르기 → 대처 순서 → 가까운 응급실</span></span><i>›</i></button>
+    <div class="sec"><h2>나에게 안전한 간식</h2><p class="note">과자·캔디류 중 내 알레르기 물질이 하나도 없는 식품</p><ul class="list" id="safeList"></ul></div>
+  </section>
+
+  <section id="search" hidden>
+    <h1>식품 검색</h1>
+    <form class="search" id="srch"><input type="search" id="q" placeholder="식품명 (예: 라면, 어묵, 요구르트)" aria-label="식품명"><button class="go">검색</button></form>
+    <div class="cats" id="cats"></div>
+    <p class="count" id="count"></p>
+    <ul class="list" id="results"></ul>
+  </section>
+
+  <section id="food" hidden>
+    <button class="back" data-back>‹ 검색 결과로</button>
+    <div id="foodBody"></div>
+  </section>
+
+  <section id="sos" hidden>
+    <h1>지금 어떤 증상이 있나요?</h1>
+    <p class="note">해당하는 증상을 모두 고르세요. 그중 가장 심한 단계의 대처 요령을 보여드려요.</p>
+    <div id="symList" style="margin-top:10px"></div>
+    <div id="sosResult"></div>
+    <div class="sec"><h2>가까운 응급실</h2>
+      <select id="spot" aria-label="현재 위치"></select>
+      <p class="note">이 미리보기에서는 위치 권한이 막혀 있어 기준 위치를 골라 계산해요. 실제 서비스에서는 내 현재 위치로 찾아요.</p>
+      <ul class="near" id="near"></ul></div>
+  </section>
+
+  <section id="me" hidden>
+    <h1>내 알레르기 관리</h1>
+    <p class="note">식약처 알레르기 표시 대상 22종 중 나에게 해당하는 것을 고르고 저장하세요.</p>
+    <div class="grid22" id="grid22"></div>
+    <button class="save" id="save" disabled>저장하기</button>
+    <p class="note" style="margin-top:12px">이 화면의 저장은 브라우저 안에서만 반영돼요. 실제 웹에서는 user_allergen 테이블에 삭제 후 다시 등록하는 방식으로 저장돼요.</p>
+  </section>
+
+  <p class="note" style="margin-top:28px">샘플(가상) 회원 손재원으로 로그인한 화면입니다. 식품 194개는 HACCP 포장지표기정보, 응급실 74곳은 국립중앙의료원 공공데이터예요. 판정은 포장지 알레르기 표시 기준이며 의료적 판단을 대체하지 않습니다.</p>
+</div>
+
+<nav class="tabs"><div id="tabs">
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+  <a href="#search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>식품 검색</a>
+  <a href="#sos" class="red"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>응급</a>
+  <a href="#me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>내 알레르기</a>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const D = {"A":["알류(가금류)","우유","메밀","땅콩","대두","밀","고등어","게","새우","돼지고기","복숭아","토마토","아황산류","호두","닭고기","쇠고기","오징어","조개류","굴","전복","홍합","잣"],"C":["과자·캔디류","빵·떡류","면류","유가공품","음료류","육가공품","김치·절임류","수산가공품","기타"],"F":[["17연양갱",0,"두라푸드",[2,4,5]],["Basics 디저트 커피캔디",0,"국제제과",[1,4]],["Fresh 뚜또백도",0,"뚜또(TUTTO)",[10]],["감자칩 도미덮밥맛",0,"해태가루비",[4,5,7,8,14]],["감자칩 새우육수맛",0,"해태가루비",[4,8]],["감자칩 치즈버거맛",0,"해태가루비",[1,4,5,14,15,17,18,19,20]],["고소한인절미과자",0,"신세계인터내셔날",[1,3,4]],["그랜드 젤리",0,"에스디푸드",[1,4,9]],["꼬물꼬물 콩고물",0,"우리밀",[1,4]],["눈꽃팝김부각스낵",0,"남원혼불부각",[]],["돌백도젤리250",0,"신선에프앤브이",[10]],["돌황도요거트젤리250",0,"신선에프앤브이",[1,10]],["무농약 쌀로만든 인절미 스낵",0,"프로엠",[0,1,3,4,5]],["무농약 오곡 블루베리 스낵",0,"프로엠트레이딩",[1,4]],["비타파워 젤리",0,"흥양산업",[9]],["생생칩 아메리칸버거맛",0,"해태가루비",[1,4,5,11,15]],["샤르망세트",0,"제이앤비식품",[0,1,3,4,5,13]],["수박바젤리",0,"흥양산업",[9]],["아띠 황도 요거트",0,"신선에프앤브이",[1,10]],["앙상블세트",0,"제이앤비식품",[0,1,3,4,5,13]],["올리브 깔라만시 스낵",0,"프로엠",[1,4,5,10]],["올리브 토마토 스낵",0,"프로엠",[1,4,5,11]],["요거팜 무농약 쌀로 만든 딸기스낵",0,"프로엠",[1,4]],["우리밀 꾸러기짱",0,"우리밀",[1,5]],["우리밀로 만든 두부스낵",0,"우리밀",[0,4,5]],["잭팥 스낵",0,"프로엠",[1,4,5]],["콜렉션세트",0,"제이앤비식품",[0,1,3,4,5,13]],["콩고물 쌀과자",0,"우리밀",[1,4]],["크라운땅콩카라멜",0,"크라운제과",[1,3,4,5]],["트레비앙쿠키세트",0,"제이앤비식품",[0,1,3,4,5]],["틴케이스 사각(대)",0,"제이앤비식품",[0,1,3,4,5]],["틴케이스 하트",0,"제이앤비식품",[0,1,3,4,5]],["팜온더로드 딸기큐브젤리",0,"다이식품",[9]],["프로엠 맘스케어 유기농 까까 딸기",0,"프로엠트레이딩",[1,17]],["프로엠 맘스케어 유기농 까까 망고 바나나",0,"프로엠",[1,17]],["프로엠 맘스케어 유기농 까까 블랙",0,"프로엠트레이딩",[1,17]],["프로엠 맘스케어 유기농 까까 오리지날",0,"프로엠트레이딩",[1,17]],["피넛캔디",0,"청우식품",[3,4]],["허니버터칩 라벤더 앤 블루베리맛",0,"해태가루비",[1,4,5,17,18]],["허니버터칩 슈크림 앤 메이플맛",0,"해태가루비",[1,4,5,17,18]],["CJ 매운불고기피자",1,"피자코리아",[1,4,5,9,11,15]],["CJ 콤비네이션피자",1,"피자코리아",[0,1,4,5,9,11,15]],["WOW치즈핫도그",1,"오뗄",[0,1,4,5,9,11,14,15]],["건강담은 12곡 식빵",1,"아워홈",[1,4,5]],["검은콩두유롤케익",1,"신세계푸드",[0,1,4,5]],["고구마바게트",1,"더브레드블루",[4,5,13]],["고구마바게트(냉동)",1,"더브레드블루",[4,5,13]],["깨단팥빵2입",1,"롯데제과",[0,1,4,5]],["당근케이크",1,"더브레드블루",[4,5,13]],["당근케이크(냉동)",1,"더브레드블루",[4,5,13]],["둥근달",1,"롯데제과",[0,4,5]],["둥근달2입",1,"롯데제과",[0,4,5]],["롯데 가나초코호빵",1,"롯데제과",[1,4,5]],["르방 통밀발효종빵",1,"더브레드블루",[5,13]],["르방 호두 깜빠뉴",1,"더브레드블루",[5,13]],["맛있는모닝 우유식빵",1,"아워홈",[1,4,5]],["모짜체다 찰 핫도그",1,"미가",[0,1,4,5]],["미니밤꿀호떡",1,"롯데제과",[4,5]],["박찬호 투 머치 핫도그",1,"오뗄",[0,1,4,5,9,11]],["베이컨＆포테이토피자",1,"피자코리아",[1,4,5,9,11]],["상큼달나라",1,"롯데제과",[0,4,5]],["생크림카스테라 화이트",1,"신세계푸드",[0,1,4,5]],["소프트 라즈베리케익",1,"신세계푸드",[0,1,4,5,9,12]],["신선한 버터우유식빵",1,"아워홈",[1,4,5]],["올바른피자만들기_고르곤졸라",1,"이든푸드영농조합법인",[0,1,4,5]],["올바른피자만들기_토마토",1,"이든푸드영농조합법인",[1,4,5,11,14,15]],["우리쌀롤케익",1,"신세계푸드",[0,1,4,5]],["우유 또띠아",1,"이든또르띠아",[1,4,5]],["천연효모 우리쌀 식빵",1,"파리그라상",[1,4,5]],["초코크런치롤",1,"신세계푸드",[0,1,4,5]],["추억의매점 피자빵",1,"징코푸드시스템",[0,4,5,9,11,14,15,17,18]],["치즈크림케익",1,"신세계푸드",[0,1,4,5,12]],["통밀 또띠아",1,"이든또르띠아",[4,5]],["HEYROO밥말라육개장칼국수",2,"삼양식품",[3,4,5,8,14,15,16,17,20]],["간짬뽕",2,"삼양식품",[0,1,4,5,7,8,15,16,17,20]],["공화춘곱빼기",2,"팔도",[4,5,9,17,18]],["김치큰사발",2,"농심",[0,1,4,5,9]],["런닝팬 큰컵 매콤간장볶음면",2,"삼양식품",[4,5,17,18,20]],["모듬해물탕면",2,"농심",[0,4,5,7,8,9]],["보글보글부대찌개큰사발",2,"농심",[0,1,4,5,9,14,15,17,18]],["보글보글찌개면",2,"농심",[0,1,4,5,9,11,14,15,17,18]],["속초홍게라면",2,"팔도",[1,3,4,5,7,8,9,14,15,16,17,18,20]],["순창고추장팔도비빔면",2,"팔도",[1,4,5,9,14,15]],["신라면큰사발",2,"농심",[0,1,4,5,9]],["우육탕큰사발",2,"농심",[0,1,4,5,9]],["육개장사발면",2,"농심",[0,1,4,5,9]],["컵 맛있는라면",2,"삼양식품",[0,1,4,5,7,8,9]],["큰컵 거.미.새. 해물라면",2,"삼양식품",[1,4,5,8,15,16]],["큰컵 튀김칼국수",2,"삼양식품",[0,1,4,5,8,16]],["큰컵간짬뽕",2,"삼양식품",[0,1,4,5,7,8,11,15,16,17,18,20]],["큰컵불닭볶음탕면",2,"삼양식품",[0,1,4,5,8,14,16,17,20]],["틈새라면왕컵",2,"팔도",[0,1,4,5,9,14,15,16,17,18]],["팔도김치도시락",2,"팔도",[0,1,4,5,8,9,15,17]],["팔도부대찌개라면",2,"팔도",[0,1,4,5,9,14,15,16,18]],["팔도불짬뽕",2,"팔도",[4,5,7,8,9,14,15,16,17,18,20]],["팔도탄탄면",2,"팔도",[3,4,5,8,9,14,15,16,18]],["확깨면(쌀라면)",2,"에이치씨바이오텍",[4,5,9,15]],["CHOICE L 데일리 요구르트 / 냉장",3,"롯데쇼핑",[1]],["DANONe 아이러브요거트 플레인",3,"풀무원다논",[1]],["THE엑설런트 바닐라의 꿈",3,"빙그레",[0,1,4]],["The 엑설런트 클래식",3,"빙그레",[0,1,4]],["고소한5견과",3,"동그린",[1,3,13]],["구구콘",3,"롯데푸드",[1,3,4,5]],["구구크러스터",3,"롯데푸드",[1,3,4]],["구구크러스터 바닐라",3,"롯데푸드",[1,3,4,5]],["나뚜루 프렌치 아포가또",3,"롯데제과",[0,1,4,5]],["남양 자연의 시작 불가리스 플레인",3,"남양유업",[1,5]],["녹차밭그린티",3,"동그린",[1]],["녹차연인",3,"삼우냉동",[1,4,5]],["누가바컵",3,"훼미리식품",[1,3,4]],["다논 그릭 베리믹스",3,"풀무원다논",[1]],["디핀다트딸기구슬아이스크림",3,"디핀다트코리아",[1]],["마다가스카르 바닐라 월드콘",3,"롯데제과",[1,3,4,5]],["마다가스카르 바닐라월드콘",3,"롯데제과",[1,3,4,5]],["백제 신라 고구마",3,"삼우냉동",[1,4,5]],["본젤라또 초코&치즈베리",3,"롯데제과",[0,1,4,5]],["볼레로 아몬드&바닐라",3,"롯데제과",[1,3,4,5]],["스노우모찌죠리퐁",3,"비알코리아",[0,1,4,5]],["아이러브요거트 복숭아",3,"풀무원다논",[1,10]],["애플시나몬",3,"해태제과식품",[1,5]],["액티비아 복숭아",3,"풀무원다논",[1,10]],["월드콘XQ",3,"롯데제과",[1,3,4,5]],["참붕어싸만코",3,"빙그레",[1,4,5]],["초코Bomb",3,"동그린",[0,1,3,4,5]],["초코붕어싸만코",3,"빙그레",[1,4,5]],["해태호두마루",3,"해태제과식품",[1,13]],["후디스 그릭요거트 블루베리",3,"일동후디스",[1]],["가야농장 진심토마토 100",4,"우일음료",[11]],["갈아담은 유기농과일 아기꼬야 사과배(16개입)",4,"푸드웰",[11]],["썬업 과일야채샐러드주스 레드",4,"매일유업",[10,11]],["자연은 데일리톡 브로콜리와 5",4,"우일음료",[11]],["자연은 잘 자란 유기농 포도",4,"웰팜",[11]],["소백산한우 등심세트4호",5,"영주한우",[15]],["소백산한우 등심세트6호",5,"영주한우",[15]],["신선 간장닭갈비",5,"리투",[1,4,5,14]],["신선 한입간장닭갈비",5,"리투",[1,4,5,14]],["신선 한입닭갈비",5,"리투",[1,4,5,14]],["신선닭갈비",5,"리투",[1,4,5,14]],["한우꾸리살",5,"영주한우",[15]],["한우등심",5,"영주한우",[15]],["한우사태",5,"영주한우",[15]],["한우수구레",5,"영주한우",[15]],["한우차돌박이",5,"영주한우",[15]],["한우홍두깨살",5,"영주한우",[15]],["홀리닭 청양큐브",5,"더원푸드지점",[4,5,14,15]],["홀리닭 통가슴살 오리지널",5,"더원푸드지점",[4,5,14,15]],["겉절이",6,"올마루",[5,8]],["고들빼기김치",6,"올마루",[4,5,8]],["깍두기",6,"올마루",[5,8]],["나박김치",6,"올마루",[21]],["다진맛김치",6,"올마루",[5,8]],["맛김치",6,"올마루",[5,8]],["명품프리미엄포기김치",6,"올마루",[8,21]],["백김치",6,"올마루",[5,8]],["섞박지",6,"올마루",[5,8]],["절임배추",6,"올마루",[]],["총각김치",6,"올마루",[5,8]],["총각무김치양념",6,"올마루",[5,8]],["파프리카잎김치",6,"올마루",[4,5,8]],["평창애김치양념",6,"올마루",[5,8]],["포기김치",6,"올마루",[5,8]],["情味 봉",7,"사조오양",[4,5,7,15]],["情味어묵",7,"사조오양",[4,5,7,15]],["구운몽",7,"해맑은식품",[4,5]],["대림선 빅사각꼬치",7,"에스제이에프",[4,5]],["뜰안의 매운어묵",7,"맛뜰안식품",[4]],["마루(알뜰사각)",7,"해맑은식품",[4,5]],["맛살하면 역시 오양맛살",7,"사조오양",[0,4,5,7,16]],["모듬가마보꼬",7,"진어전가마보꼬",[4,5,9,15,16]],["문주 밤",7,"삼진식품",[1,5,7,12]],["부 산 어 묵",7,"대보식품",[4,5]],["비빔낙지젓",7,"올마루",[]],["비빔명란젓",7,"올마루",[]],["비빔오징어젓",7,"올마루",[16]],["삼호꼬치어묵",7,"코끼리푸드",[1,4,5,15]],["알뜰사각",7,"사조오양",[4,5,7,15]],["알뜰사각이",7,"사조오양",[4,5,7,15]],["알래스칸 특급 양파어묵",7,"풀무원기분",[0,4,5,17,18]],["알래스칸특급 매콤고추어묵",7,"풀무원기분",[0,4,5,17,18]],["알래스칸특급 모둠탕어묵",7,"풀무원기분",[0,4,5,14,17,18]],["알래스칸특급 어묵전골",7,"풀무원기분",[0,4,5,14,17,18]],["알래스칸특급 풋콩 어묵",7,"풀무원기분",[0,4,5,17,18]],["알래스칸특급 풋콩어묵",7,"풀무원기분",[0,4,5,17,18]],["알찬모듬어묵",7,"삼진식품",[0,1,4,5,7,11,15,16]],["야채맛모듬어묵",7,"삼진식품",[0,1,4,5,7,11,14,15]],["얼린 구운몽",7,"해맑은식품",[4,5]],["옛날모듬어묵",7,"삼진식품",[0,1,4,5,7,8,11,15,16]],["오뎅모듬전골",7,"진어전가마보꼬",[4,5,9,16]],["크라비아",7,"사조오양",[0,1,4,7,11]],["풍성한 어묵탕",7,"삼진식품",[0,1,4,5,7,8,15,17,18]],["프리미엄 새우맛살",7,"성진수산",[0,4,5,8]],["해물맛 모듬어묵",7,"삼진식품",[0,4,5,7,8,15,16]],["참군고구마",8,"참살이푸드원",[]],["참군고구마칩",8,"참살이푸드원",[]]],"S":[["경증","피부·눈·코·입 등 한 부위에 국한된 가벼운 증상"],["중등도","증상이 전신으로 퍼지거나 소화기 증상이 반복되는 상태. 병원 진료 필요"],["중증","호흡곤란·혈압저하·의식저하 등 아나필락시스 의심. 즉시 119"]],"Y":[["국소 두드러기",0],["피부 가려움",0],["눈 가려움·충혈",0],["재채기·콧물",0],["입안·입술 가려움",0],["가벼운 복통",0],["전신 두드러기",1],["입술·눈꺼풀 부종",1],["반복되는 구토",1],["심한 복통·설사",1],["계속되는 기침",1],["숨이 차고 쌕쌕거림",2],["목이 조이고 삼키기 어려움",2],["혀·목 부종",2],["어지러움·실신",2],["창백함·식은땀",2],["의식 저하",2],["입술·손끝이 파래짐",2]],"G":[["의심되는 음식 섭취를 즉시 멈추고 입을 물로 헹군다","먹은 음식의 포장지(성분표)를 보관해 원인 성분을 확인한다","의사에게 처방받은 항히스타민제가 있으면 복용한다","혼자 있지 말고 2~4시간 동안 증상 변화를 지켜본다","증상이 퍼지거나 숨쉬기 불편해지면 중등도·중증 대처로 바꾼다"],["음식 섭취를 멈추고 처방받은 약이 있으면 복용한다","에피네프린 자가주사기를 처방받았다면 바로 쓸 수 있게 꺼내 둔다","가까운 응급실이나 병원에서 진료를 받는다 (본인이 직접 운전하지 않는다)","이동 중 호흡·의식 상태를 계속 확인하고, 숨이 차면 즉시 119에 신고한다"],["즉시 119에 신고하고 알레르기 반응(아나필락시스 의심)임을 알린다","에피네프린 자가주사기를 처방받았다면 허벅지 바깥쪽에 바로 주사한다","눕히고 다리를 올린다. 숨쉬기 힘들면 상체를 세워 앉힌다","갑자기 일으켜 세우거나 걷게 하지 않는다","5~15분이 지나도 나아지지 않고 두 번째 자가주사기가 있으면 사용한다","반응이 없고 정상 호흡이 없으면 심폐소생술을 시작한다","증상이 좋아져도 반드시 응급실에서 진료를 받는다"]],"H":[["가톨릭대학교 여의도성모병원","영등포구","서울특별시 영등포구 63로 10, 여의도성모병원 (여의도동)","1661-7575","지역응급의료기관",37.518272,126.936731],["가톨릭대학교은평성모병원","은평구","서울특별시 은평구 통일로 1021 (진관동)","02-1811-7755","지역응급의료센터",37.633608,126.91615],["강남베드로병원","강남구","서울특별시 강남구 남부순환로 2649, 베드로병원 (도곡동)","1544-7522","응급실운영신고기관",37.485612,127.039587],["강남힐병원","관악구","서울특별시 관악구 남부순환로 1449, 강남힐병원 (신림동)","02-853-4600","응급실운영신고기관",37.481651,126.911648],["강동경희대학교병원","강동구","서울특별시 강동구 동남로 892 (상일동)","02-440-7114","지역응급의료센터",37.552046,127.157085],["강북삼성병원","종로구","서울특별시 종로구 새문안로 29 (평동)","02-2001-2001","지역응급의료센터",37.568498,126.967938],["강북으뜸병원","강북구","서울특별시 강북구 도봉로 187, 지하1층, 지상1층~지상5층 (미아동)","02-986-0334","응급실운영신고기관",37.625421,127.026185],["강서케이병원","강서구","서울특별시 강서구 가로공원로 187, 강서케이병원 (화곡동)","02-1833-7530","응급실운영신고기관",37.537358,126.836699],["강철병원","송파구","서울특별시 송파구 백제고분로 252, SH타워 2~8층 (삼전동)","02-6287-5500","응급실운영신고기관",37.502346,127.094297],["건국대학교병원","광진구","서울특별시 광진구 능동로 120-1 (화양동)","1588-1533","지역응급의료센터",37.540845,127.072123],["경찰병원","송파구","서울특별시 송파구 송이로 123, 국립경찰병원 (가락동)","02-3400-1114","응급실운영신고기관",37.496413,127.123488],["경희대학교병원","동대문구","서울특별시 동대문구 경희대로 23 (회기동)","02-958-8114","지역응급의료센터",37.593877,127.051832],["고려대학교의과대학부속구로병원","구로구","서울특별시 구로구 구로동로 148, 고려대부속구로병원 (구로동)","02-2626-1114","권역응급의료센터",37.492111,126.884745],["구로성심병원","구로구","서울특별시 구로구 경인로 427, 구로성심병원 (고척동)","02-2067-1500","지역응급의료기관",37.499646,126.86636],["국립중앙의료원","중구","서울특별시 중구 을지로 245, 국립중앙의료원 (을지로6가)","02-2260-7114","지역응급의료센터",37.56734,127.005795],["기쁨병원","서초구","서울특별시 서초구 서초중앙로 4, 기쁨병원 (서초동)","02-570-1234","지역응급의료기관",37.482713,127.018063],["낭만병원","동작구","서울특별시 동작구 동작대로 67 (사당동)","02-523-1119","응급실운영신고기관",37.482547,126.981481],["노원을지대학교병원","노원구","서울특별시 노원구 한글비석로 68, 을지병원 (하계동)","02-970-8000","지역응급의료센터",37.636443,127.070003],["녹색병원","중랑구","서울특별시 중랑구 사가정로49길 53 (면목동)","02-490-2000","지역응급의료기관",37.583621,127.086055],["대림성모병원","영등포구","서울특별시 영등포구 시흥대로 657 (대림동, 대림성모병원)","02-829-9000","지역응급의료기관",37.490689,126.907169],["더드림병원","강남구","서울특별시 강남구 선릉로 404, 더드림병원 (대치동)","02-1661-1177","응급실운영신고기관",37.50099,127.050967],["명지성모병원","영등포구","서울특별시 영등포구 도림로 156, 명지성모병원 (대림동)","02-1899-1475","지역응급의료기관",37.493851,126.899254],["미즈메디병원","강서구","서울특별시 강서구 강서로 295 (내발산동)","1588-2701","응급실운영신고기관",37.552254,126.836025],["부민병원","강서구","서울특별시 강서구 공항대로 389, 부민병원 (등촌동)","1577-7582","지역응급의료기관",37.556941,126.85095],["사랑의병원","관악구","서울특별시 관악구 남부순환로 1860, 사랑의병원 -1,1,3,4,5층 (봉천동)","02-880-0114","응급실운영신고기관",37.479625,126.956286],["삼성서울병원","강남구","서울특별시 강남구 일원로 81 (일원동, 삼성의료원)","02-3410-2114","지역응급의료센터",37.488516,127.086682],["삼육서울병원","동대문구","서울특별시 동대문구 망우로 82 (휘경동)","02-2244-0191","지역응급의료센터",37.587992,127.065329],["서울고든병원","강서구","서울특별시 강서구 양천로 600, 파인블루빌딩 지하1층,2,7,8층 ,9,10호 (등촌동)","1670-0124","응급실운영신고기관",37.555477,126.864674],["서울대학교병원","종로구","서울특별시 종로구 대학로 101 (연건동)","02-1588-5700","권역응급의료센터",37.579666,126.998963],["서울성심병원","동대문구","서울특별시 동대문구 왕산로 259, 서울성심병원 (청량리동)","02-966-1616","지역응급의료기관",37.584191,127.049838],["서울적십자병원","종로구","서울특별시 종로구 새문안로 9, 적십자병원 (평동)","02-2002-8000","지역응급의료기관",37.567155,126.966999],["서울특별시동부병원","동대문구","서울특별시 동대문구 무학로 124 (용두동)","02-920-9114","지역응급의료기관",37.575399,127.031403],["서울특별시보라매병원","동작구","서울특별시 동작구 보라매로5길 20 (신대방동)","02-870-2114","지역응급의료센터",37.493718,126.924049],["서울특별시서남병원","양천구","서울특별시 양천구 신정이펜1로 20 (신정동)","1566-6688","지역응급의료기관",37.512019,126.83313],["서울특별시서울의료원","중랑구","서울특별시 중랑구 신내로 156 (신내동)","02-2276-7000","권역응급의료센터",37.612869,127.098091],["서울현대병원","강북구","서울특별시 강북구 도봉로 374 (번동, 서울현대병원)","02-1588-6853","응급실운영신고기관",37.640256,127.028504],["성심의료재단강동성심병원","강동구","서울특별시 강동구 성안로 150 (길동)","02-2224-2114","지역응급의료센터",37.535984,127.135264],["성애의료재단성애병원","영등포구","서울특별시 영등포구 여의대방로53길 22 (신길동, 성애병원)","02-840-7114","지역응급의료기관",37.51205,126.922367],["세란병원","종로구","서울특별시 종로구 통일로 256 (무악동)","02-737-0181","지역응급의료기관",37.57534,126.957707],["순천향대학교부속서울병원","용산구","서울특별시 용산구 대사관로 59 (한남동)","02-709-9114","지역응급의료센터",37.533842,127.004418],["신촌연세병원","마포구","서울특별시 마포구 서강로 110, 지2층~6층 (신수동)","02-337-7582","응급실운영신고기관",37.552589,126.933735],["씨엠병원","영등포구","서울특별시 영등포구 영등포로36길 13 (영등포동4가, 충무병원)","02-2678-0001","응급실운영신고기관",37.518848,126.90368],["연세대학교의과대학강남세브란스병원","강남구","서울특별시 강남구 언주로 211, 강남세브란스병원 (도곡동)","02-2019-3114","지역응급의료센터",37.492807,127.046313],["연세대학교의과대학세브란스병원","서대문구","서울특별시 서대문구 연세로 50-1 (신촌동)","02-2228-0114","권역응급의료센터",37.562117,126.940828],["올바로병원","서초구","서울특별시 서초구 명달로 102, 서원빌딩 1-6층 (서초동)","02-587-8875","응급실운영신고기관",37.486229,127.004386],["우리들병원","강서구","서울특별시 강서구 하늘길 70 (과해동)","02-2660-7500","응급실운영신고기관",37.561996,126.796365],["은평연세병원","은평구","서울특별시 은평구 연서로 177 (갈현동)","02-388-8114","응급실운영신고기관",37.614692,126.917472],["의료법인동신의료재단동신병원","서대문구","서울특별시 서대문구 연희로 272, 동신병원 본관동 (홍은동)","02-396-9161","지역응급의료기관",37.581104,126.936583],["의료법인서울효천의료재단 에이치플러스양지병원","관악구","서울특별시 관악구 남부순환로 1636, 양지병원 (신림동)","02-1877-8875","지역응급의료센터",37.484275,126.932539],["의료법인성화의료재단대한병원","강북구","서울특별시 강북구 도봉로 301 (수유동, 대한병원)","02-903-3232","응급실운영신고기관",37.63547,127.022673],["의료법인인봉의료재단영등포병원","영등포구","서울특별시 영등포구 당산로31길 10 (당산동3가)","02-2635-2809","응급실운영신고기관",37.526858,126.895614],["의료법인청구성심병원","은평구","서울특별시 은평구 통일로 873 (갈현동)","02-350-3300","지역응급의료기관",37.620792,126.919554],["의료법인풍산의료재단동부제일병원","중랑구","서울특별시 중랑구 망우로 511, 동부제일병원 지하1~6층 (망우동)","02-437-5011","지역응급의료기관",37.600676,127.109029],["의료법인한전의료재단한일병원","도봉구","서울특별시 도봉구 우이천로 308, 한일병원 (쌍문동)","02-901-3114","지역응급의료센터",37.646116,127.029024],["이화여자대학교의과대학부속목동병원","양천구","서울특별시 양천구 안양천로 1071 (목동)","02-2650-5114","지역응급의료센터",37.536543,126.886216],["이화여자대학교의과대학부속서울병원","강서구","서울특별시 강서구 공항대로 260, 이화의대부속서울병원 (마곡동)","1522-7000","권역응급의료센터",37.557261,126.836266],["인제대학교상계백병원","노원구","서울특별시 노원구 동일로 1342, 상계백병원 (상계동)","02-950-1114","지역응급의료센터",37.648581,127.063116],["재단법인베스티안재단베스티안서울병원","성동구","서울특별시 성동구 왕십리로 382 (하왕십리동)","02-3452-7575","응급실운영신고기관",37.56511,127.02802],["재단법인아산사회복지재단 서울아산병원","송파구","서울특별시 송파구 올림픽로43길 88, 서울아산병원 (풍납동)","02-3010-3114","지역응급의료센터",37.526564,127.108238],["조인병원","관악구","서울특별시 관악구 관악로 242, 강남고려병원 (봉천동)","1661-8267","응급실운영신고기관",37.485619,126.956782],["중앙대학교병원","동작구","서울특별시 동작구 흑석로 102 (흑석동)","1800-1114","지역응급의료센터",37.507074,126.960794],["차의과학대학교강남차병원","강남구","서울특별시 강남구 논현로 566, 강남차병원(역삼동650-9, 606-4, 605외2필지(지하7층~지하1층, 지상2층~7층)) (역삼동)","02-3468-3000","응급실운영신고기관",37.5068,127.034669],["최원호병원","은평구","서울특별시 은평구 서오릉로 45, 최원호병원 (녹번동)","02-1588-3797","응급실운영신고기관",37.60477,126.923856],["학교법인가톨릭학원가톨릭대학교서울성모병원","서초구","서울특별시 서초구 반포대로 222 (반포동)","02-1588-1511","지역응급의료센터",37.501801,127.004727],["학교법인고려중앙학원고려대학교의과대학부속병원(안암병원)","성북구","서울특별시 성북구 고려대로 73, 고려대병원 (안암동5가)","1577-0083","권역응급의료센터",37.587156,127.026471],["한강수병원","영등포구","서울특별시 영등포구 영등포로 83, 한강수병원 (양평동1가)","02-1800-7119","응급실운영신고기관",37.522405,126.890914],["한국보훈복지의료공단중앙보훈병원","강동구","서울특별시 강동구 진황도로61길 53 (둔촌동)","02-2225-1111","지역응급의료기관",37.530365,127.14797],["한국원자력의학원원자력병원","노원구","서울특별시 노원구 노원로 75, 한국원자력의학원 (공릉동)","02-970-2114","지역응급의료기관",37.628816,127.082693],["한림대학교 강남성심병원","영등포구","서울특별시 영등포구 신길로 1 (대림동, 강남성심병원)","02-829-5114","지역응급의료센터",37.493249,126.908673],["한림대학교한강성심병원","영등포구","서울특별시 영등포구 버드나루로7길 12 (영등포동7가, 한강성심병원)","02-2639-5114","응급실운영신고기관",37.523467,126.91033],["한양대학교병원","성동구","서울특별시 성동구 왕십리로 222-1 (사근동)","02-2290-8114","권역응급의료센터",37.559945,127.044883],["혜민병원","광진구","서울특별시 광진구 자양로 85 (자양동)","02-2049-9000","지역응급의료기관",37.535316,127.083601],["홍익병원","양천구","서울특별시 양천구 목동로 225, 홍익병원본관 (신정동)","02-2693-5555","지역응급의료기관",37.528441,126.863664],["희명병원","금천구","서울특별시 금천구 시흥대로 244 (시흥동)","02-804-0002","지역응급의료기관",37.455671,126.900563]],"ME":{"name":"손재원","al":[1,0,5]}};
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A = D.A, C = D.C;
+const F = D.F.map((f, i) => ({id: i, name: f[0], cat: f[1], maker: f[2], al: f[3]}));
+const H = D.H.map(h => ({name: h[0], gu: h[1], addr: h[2], tel: h[3], lv: h[4], lat: h[5], lng: h[6]}));
+const SP = [['서울시청', 37.5663, 126.9779], ['강남역', 37.4979, 127.0276], ['홍대입구역', 37.5572, 126.9245], ['잠실역', 37.5133, 127.1001], ['노원역', 37.6553, 127.0614], ['신도림역', 37.5089, 126.8913], ['서울역', 37.5547, 126.9707]];
+const ME = D.ME;
+let mine = new Set(ME.al);
+try { const s = JSON.parse(localStorage.getItem('my-allergy') || 'null'); if (Array.isArray(s)) mine = new Set(s); } catch (e) {}
+let draft = new Set(mine), q = '', cat = -1, foodId = null, from = 'search';
+
+const hits = f => f.al.filter(a => mine.has(a));
+const okFor = f => hits(f).length === 0;
+const alts = f => F.filter(g => g.cat === f.cat && g.id !== f.id && okFor(g)).sort((a, b) => a.al.length - b.al.length || a.name.localeCompare(b.name, 'ko')).slice(0, 5);
+const row = f => `<li><button class="item" data-f="${f.id}"><span class="t">${esc(f.name)}</span><span class="s">${esc(C[f.cat])} · ${esc(f.maker)}</span><span class="pill ${okFor(f) ? 'ok' : 'no'}">${okFor(f) ? '먹어도 돼요' : '먹으면 안 돼요'}</span></button></li>`;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+
+$('#who').textContent = `${ME.name}님`;
+
+function drawHome() {
+  const list = [...mine].sort((a, b) => a - b);
+  $('#mycard').innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l38 22v40L50 92 12 70V30z" fill="#151515"/></svg>
+    <div class="lbl">나의 알레르기 카드</div><div class="nm">${esc(ME.name)}</div>
+    <div class="row">${list.length ? list.map(a => `<span class="al">${esc(A[a])}</span>`).join('') : '<span>등록된 알레르기가 없어요</span>'}</div>
+    <div class="foot"><span>${list.length}종 등록 · 이 물질이 든 식품은 먹으면 안 돼요</span><button class="edit" data-go="me">수정</button></div>`;
+  const safe = F.filter(f => f.cat === 0 && okFor(f)).slice(0, 5);
+  $('#safeList').innerHTML = safe.map(row).join('') || '<li class="note" style="padding:12px 0">안전한 간식이 없어요.</li>';
+}
+
+function drawSearch() {
+  $('#cats').innerHTML = [['전체', -1], ...C.map((c, i) => [c, i])].map(([n, i]) => `<button data-c="${i}" aria-pressed="${cat === i}">${esc(n)}</button>`).join('');
+  const list = F.filter(f => (!q || f.name.includes(q)) && (cat < 0 || f.cat === cat));
+  const no = list.filter(f => !okFor(f)).length;
+  $('#count').textContent = list.length ? `${list.length}개 중 먹으면 안 되는 식품 ${no}개 · 먹어도 되는 식품 ${list.length - no}개` : '';
+  $('#results').innerHTML = list.length ? list.slice(0, 50).map(row).join('') + (list.length > 50 ? `<li class="note" style="padding:12px 0">${list.length}개 중 50개를 보여줘요. 검색어나 분류로 좁혀 보세요.</li>` : '') : `<li class="note" style="padding:16px 0">'${esc(q)}'에 맞는 식품이 없어요. 다른 이름으로 검색해 보세요.</li>`;
+}
+
+function drawFood() {
+  const f = F[foodId]; if (!f) { location.hash = 'search'; return; }
+  const h = hits(f), ok = !h.length;
+  const all = f.al.length ? f.al.map(a => `<span class="tag${h.includes(a) ? ' hit' : ''}">${esc(A[a])}</span>`).join('') : '<span class="meta">알레르기 유발물질 없음으로 표시된 제품</span>';
+  let html = `<div class="meta">${esc(C[f.cat])} · ${esc(f.maker)}</div><h1 style="margin:4px 0 10px">${esc(f.name)}</h1>
+    <div class="answer ${ok ? 'ok' : 'no'}"><div class="big">${ok ? '먹어도 돼요' : '먹으면 안 돼요'}</div>
+    <p>${ok ? '내 알레르기 물질이 들어 있지 않아요.' : `내 알레르기 물질 <strong>${h.map(a => esc(A[a])).join(', ')}</strong>이(가) 들어 있어요.`}</p></div>
+    <div class="box"><h3>이 식품에 들어 있는 알레르기 물질</h3>${all}</div>`;
+  if (!ok) {
+    const al = alts(f);
+    html += `<div class="sec"><h2>대신 이건 어때요?</h2><p class="note">같은 ${esc(C[f.cat])} 중 내 알레르기 물질이 없는 식품</p><ul class="list">${al.length ? al.map(row).join('') : '<li class="note" style="padding:12px 0">이 분류에는 안전한 식품이 없어요.</li>'}</ul></div>`;
+  }
+  $('#foodBody').innerHTML = html;
+}
+
+function drawSos() {
+  const box = $('#symList');
+  if (!box.dataset.ready) {
+    box.innerHTML = D.Y.map((y, i) => `<label class="sym"><input type="checkbox" value="${i}">${esc(y[0])}<small>${esc(D.S[y[1]][0])}</small></label>`).join('');
+    box.dataset.ready = 1;
+    $('#spot').innerHTML = SP.map((s, i) => `<option value="${i}">기준 위치: ${esc(s[0])}</option>`).join('');
+  }
+  const picked = [...box.querySelectorAll('input:checked')].map(c => D.Y[+c.value]);
+  const res = $('#sosResult');
+  if (!picked.length) res.innerHTML = '';
+  else {
+    const k = Math.max(...picked.map(p => p[1]));
+    res.innerHTML = `<div class="result lv${k + 1}"><div class="meta">선택한 증상 ${picked.length}개 중 가장 심한 단계</div><div class="lv">${esc(D.S[k][0])}</div><p style="margin:4px 0 8px">${esc(D.S[k][1])}</p>
+      ${k === 2 ? '<div class="call"><b>119</b><span>지금 바로 전화하세요. 알레르기 반응(아나필락시스 의심)이라고 알리세요.</span></div>' : ''}
+      <ol class="steps">${D.G[k].map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>`;
+  }
+  const s = SP[+$('#spot').value], r = Math.PI / 180;
+  const km = h => { const d1 = (h.lat - s[1]) * r, d2 = (h.lng - s[2]) * r; return 6371 * 2 * Math.asin(Math.sqrt(Math.sin(d1 / 2) ** 2 + Math.cos(s[1] * r) * Math.cos(h.lat * r) * Math.sin(d2 / 2) ** 2)); };
+  $('#near').innerHTML = H.map(h => ({...h, d: km(h)})).sort((a, b) => a.d - b.d).slice(0, 5)
+    .map(h => `<li><strong>${esc(h.name)}</strong><span class="km">${h.d.toFixed(1)} km</span><small>${esc(h.lv)} · 응급실 <span class="tel">${esc(h.tel)}</span><br>${esc(h.addr)}</small></li>`).join('');
+}
+
+function drawMe() {
+  $('#grid22').innerHTML = A.map((a, i) => `<button data-a="${i}" aria-pressed="${draft.has(i)}">${esc(a)}</button>`).join('');
+  const same = draft.size === mine.size && [...draft].every(a => mine.has(a));
+  $('#save').disabled = same;
+  $('#save').textContent = same ? `저장됨 · ${mine.size}종` : `저장하기 · ${draft.size}종`;
+}
+
+function route() {
+  let id = location.hash.slice(1);
+  if (!['home', 'search', 'food', 'sos', 'me'].includes(id)) id = 'home';
+  if (id === 'food' && foodId === null) id = 'search';
+  document.querySelectorAll('.app > section').forEach(s => s.hidden = s.id !== id);
+  const tab = id === 'food' ? 'search' : id;
+  document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + tab ? 'page' : 'false'));
+  ({home: drawHome, search: drawSearch, food: drawFood, sos: drawSos, me: drawMe})[id]();
+  scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const it = e.target.closest('.item');
+  if (it) { from = location.hash.slice(1) || 'home'; foodId = +it.dataset.f; location.hash === '#food' ? (drawFood(), scrollTo(0, 0)) : (location.hash = 'food'); return; }
+  const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
+  if (e.target.closest('[data-back]')) { location.hash = from === 'food' ? 'search' : from; return; }
+  const c = e.target.closest('#cats button'); if (c) { cat = +c.dataset.c; drawSearch(); return; }
+  const a = e.target.closest('#grid22 button'); if (a) { const i = +a.dataset.a; draft.has(i) ? draft.delete(i) : draft.add(i); drawMe(); }
+});
+$('#homeSearch').addEventListener('submit', e => { e.preventDefault(); q = $('#hq').value.trim(); $('#q').value = q; cat = -1; location.hash = 'search'; });
+$('#srch').addEventListener('submit', e => { e.preventDefault(); q = $('#q').value.trim(); drawSearch(); });
+$('#q').addEventListener('input', e => { q = e.target.value.trim(); drawSearch(); });
+$('#sosBtn').addEventListener('click', () => { location.hash = 'sos'; });
+$('#symList').addEventListener('change', drawSos);
+$('#spot').addEventListener('change', drawSos);
+$('#save').addEventListener('click', () => { mine = new Set(draft); try { localStorage.setItem('my-allergy', JSON.stringify([...mine])); } catch (e) {} drawMe(); toast(`내 알레르기 ${mine.size}종을 저장했어요`); });
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
