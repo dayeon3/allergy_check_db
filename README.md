@@ -4,8 +4,8 @@
 
 | 화면 | 주소 |
 |---|---|
-| 이용자 화면 | https://service-46023.ai.studio/ |
-| 관리자 화면 | https://service-46023.ai.studio/admin |
+| 이용자용 | https://service-46023.ai.studio/ |
+| 관리자용 | https://service-46023.ai.studio/admin |
 
 > 이용자 화면은 로그인 화면의 **샘플 계정으로 바로 체험**,
 > 관리자 화면은 **읽기 전용으로 둘러보기**를 누르면 비밀번호 없이 볼 수 있습니다.
