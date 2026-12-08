@@ -1,4 +1,4 @@
-# ALLERGY CHECK
+# Allergy Check
 
 내 알레르기 맞춤 식품 섭취 판정 및 주변 응급의료기관 안내 웹 서비스
 
