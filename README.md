@@ -2,8 +2,10 @@
 
 공공데이터로 내 알레르기에 맞춰 식품 섭취 가능 여부를 알려 주고, 증상이 생기면 가까운 응급실을 안내하는 웹 서비스
 
-[![이용자 화면](https://img.shields.io/badge/이용자_화면-바로가기-1D9E75?style=for-the-badge)](https://service-46023.ai.studio/)
-[![관리자 화면](https://img.shields.io/badge/관리자_화면-읽기_전용-555555?style=for-the-badge)](https://service-46023.ai.studio/admin)
+| 화면 | 주소 | 들어가는 방법 |
+|---|---|---|
+| 이용자 | [service-46023.ai.studio](https://service-46023.ai.studio/) | 로그인 화면에서 **샘플 계정으로 바로 체험** |
+| 관리자 | [service-46023.ai.studio/admin](https://service-46023.ai.studio/admin) | **읽기 전용으로 둘러보기** |
 
 > 이용자 화면은 로그인 화면의 **샘플 계정으로 바로 체험**, 관리자 화면은 **읽기 전용으로 둘러보기**를 누르면 비밀번호 없이 볼 수 있습니다.)
 
