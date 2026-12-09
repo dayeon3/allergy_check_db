@@ -64,10 +64,12 @@ TiDB Cloud (MySQL 호환)를 사용하며, 테이블 11개로 구성했습니다
 | 기능 | 사용한 SQL |
 |---|---|
 | 섭취 판정 | `food_allergen` LEFT JOIN `user_allergen`, `CASE WHEN`으로 판정 |
-| 대체 식품 | 같은 분류에서 겹치는 성분이 없는 식품 (`NOT EXISTS`, `GROUP BY … HAVING`) |
+| 대체 식품 | 같은 분류에서 겹치는 성분이 없는 식품 (`LEFT JOIN` + `GROUP BY … HAVING COUNT(...) = 0`) |
 | 가까운 응급실 | `SELECT` 안에서 Haversine 공식으로 거리 계산 후 `ORDER BY … LIMIT 5` |
 | 통계 | 분류별 판정 비율, 표기 빈도 TOP 10, 제조사별 표기율 (`GROUP BY`, `HAVING COUNT(*) >= 50`) |
 | 알레르기 저장 | 트랜잭션으로 `DELETE` 후 `INSERT` |
+| 판정 기록 | `INSERT … SELECT … WHERE NOT EXISTS`로 10분 내 중복 기록 방지 |
+| VIEW | `v_food_detail`, `v_check_history_detail` ([`04_views.sql`](04_views.sql)) |
 
 앱에서 실행하는 전체 SQL은 [`server/queries.ts`](server/queries.ts)에 한국어 주석과 함께 있으며, 관리자 화면의 '이용자 화면 SQL' 메뉴에서도 볼 수 있습니다. 트리거와 프로시저는 사용하지 않았습니다.
 
@@ -78,6 +80,7 @@ TiDB Cloud (MySQL 호환)를 사용하며, 테이블 11개로 구성했습니다
 | [`01_schema_and_seed.sql`](01_schema_and_seed.sql) | 테이블 11개 생성, 기준 데이터와 가상 회원 입력 |
 | [`02_food_category_remap.sql`](02_food_category_remap.sql) | 식품 분류를 식품공전 대분류 기준 11종으로 재설계 |
 | [`03_category_display_names.sql`](03_category_display_names.sql) | 분류 화면 표시명을 이해하기 쉬운 이름으로 변경 |
+| [`04_views.sql`](04_views.sql) | VIEW 2개와 사용 예 |
 | `server/` | Node.js(Express) 서버, SQL, 공공데이터 API 연동 |
 | `src/` | React 화면 (이용자·관리자) |
 
@@ -89,6 +92,9 @@ TiDB Cloud (MySQL 호환)를 사용하며, 테이블 11개로 구성했습니다
 2. 웹앱 관리자 화면에서 HACCP 식품 동기화 → 응급의료기관 동기화 (공공데이터 API로 적재)
 3. `02_food_category_remap.sql` 실행
 4. `03_category_display_names.sql` 실행
+5. `04_views.sql` 실행
+
+식품 동기화를 다시 한 경우에는 2→3을 다시 실행합니다(앱의 동기화는 예전 분류 이름 기준이라 식품이 '기타'로 들어감).
 
 웹앱은 Google AI Studio에서 제작·배포했으며, DB 접속 정보와 API 인증키는 저장소에 포함하지 않고 배포 환경의 Secrets에만 저장했습니다. 필요한 항목은 [`.env.example`](.env.example)에 있습니다.
 

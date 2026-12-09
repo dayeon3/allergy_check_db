@@ -1,5 +1,5 @@
 -- =====================================================================
--- allergy_db_v3.sql  (AI Studio 앱 + TiDB Cloud Starter용)
+-- [01] 01_schema_and_seed.sql  (AI Studio 앱 + TiDB Cloud Starter용)
 -- [역할] 테이블 11개 만들기 + 기준 데이터 + 샘플 회원 데이터
 --   식품(food, food_allergen)과 응급실(hospital)은 비워 두고,
 --   앱의 /admin 화면 '동기화' 버튼으로 공공데이터 API에서 채운다.
@@ -24,7 +24,7 @@ CREATE TABLE allergen (
     allergen_name  VARCHAR(30) NOT NULL UNIQUE
 );
 
--- 서비스 분류 9개 (HACCP 식품유형을 묶은 것) — 검색 조건이자 대체 식품 추천 기준
+-- 서비스 분류 (01에서 9개로 시작 → 02에서 식품공전 대분류 기준 11개로 재설계) — 검색 조건이자 대체 식품 추천 기준
 CREATE TABLE food_category (
     category_id    INT AUTO_INCREMENT PRIMARY KEY,
     category_name  VARCHAR(30) NOT NULL UNIQUE
@@ -110,7 +110,7 @@ CREATE TABLE hospital (
     longitude      DECIMAL(10,7) NOT NULL
 );
 
--- 판정 기록 (식품 상세를 볼 때마다 1행) — 그 시점의 판정 결과를 남김
+-- 판정 기록 (식품 상세를 볼 때 1행, 같은 회원·식품을 10분 안에 다시 보면 생략) — 그 시점의 판정 결과를 남김
 CREATE TABLE check_history (
     history_id  INT AUTO_INCREMENT PRIMARY KEY,
     user_id     INT NOT NULL,
